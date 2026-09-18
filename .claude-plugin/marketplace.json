@@ -1,0 +1,15 @@
+{
+  "name": "fonya",
+  "owner": {
+    "name": "Fonya Technology",
+    "url": "https://github.com/fonya"
+  },
+  "plugins": [
+    {
+      "name": "spark",
+      "source": "./",
+      "description": "SPARK Build Edition — agentic development protocol for Claude Code. Plan interrogation, real-stack prototyping, milestone-gated builds, four human gates.",
+      "version": "1.0.0"
+    }
+  ]
+}
