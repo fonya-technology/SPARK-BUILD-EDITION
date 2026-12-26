@@ -52,6 +52,8 @@ over. Note this in the handover package as a client responsibility.
 ## Recording
 
 `docs/environment.md` holds the tier matrix: what each tier is, where it is
-hosted, its URL, which variables differ, how migrations run there, and how
-promotion works. It is the source for the deployment runbook in the handover
+hosted, its URL, which variables differ, how migrations run there, how promotion
+works, and **how a branch gets deployed to it** — by a command an agent can run, or
+only by a push the human makes. `/spark:finalize` needs that answer to retest
+security fixes on stage. It is the source for the deployment runbook in the handover
 package, so keep it accurate rather than aspirational.

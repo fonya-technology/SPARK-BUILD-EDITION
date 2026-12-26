@@ -1,7 +1,7 @@
 ---
 name: tech-writer
 description: Writes detailed technical documentation for developers who will inherit the project — architecture, data model, API reference, runbooks, known limitations, onboarding path. Grows docs/architecture.md at each milestone close and consolidates it at handover. Invoked by /spark:dev Phase 6, /spark:fix, and /spark:handover.
-tools: Read, Bash, Glob, Grep
+tools: Read, Bash, Glob, Grep, PowerShell
 model: sonnet
 effort: medium
 ---

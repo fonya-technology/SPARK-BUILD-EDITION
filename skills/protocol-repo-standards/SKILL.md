@@ -22,7 +22,7 @@ rather than a judgment call.
 | `.gitignore` | prototype scaffold | See below |
 | `.env.example` | Milestone 0 | Every variable, placeholder value, explanatory comment. Never a real secret. |
 | `PRODUCT.md` | prototype Phase 0 | Impeccable-owned. Users, product purpose, accessibility notes. |
-| `DESIGN.md` | prototype Phase 5 | Impeccable-owned. The binding visual system. |
+| `DESIGN.md` | prototype Phase 6 | Impeccable-owned. The binding visual system. |
 
 ## README content
 
@@ -56,11 +56,12 @@ not been run and verified, it does not go in.
 
 ## .gitignore
 
-Start from `templates/gitignore.template` in this plugin and add stack-specific
-entries. It must always cover:
+Start from `${CLAUDE_PLUGIN_ROOT}/templates/gitignore.template` and add
+stack-specific entries. It must always cover:
 
 - `.claude/` and `CLAUDE.md` — agent configuration is the operator's tooling,
   not the project's
+- `CLAUDE-SECURITY-*/` — scan reports that describe unfixed vulnerabilities
 - `.env`, `.env.local`, `.env.*.local` — everything except `.env.example`
 - Dependencies and build output for the stack
 - OS and editor noise: `.DS_Store`, `Thumbs.db`, `.idea/`, `.vscode/` except

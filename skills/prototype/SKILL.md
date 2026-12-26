@@ -24,6 +24,9 @@ That is why this ends in a gate. Everything approved here is what gets built.
 - `docs/plan.md` exists with status APPROVED.
 - `docs/config.md` names a `stack` and an `environment_recipe`.
 - If either is missing, stop and send the human to `/spark:plan`.
+- The Impeccable plugin is installed: the `impeccable` skill is available. If it is
+  not, stop and give the human the install steps from the plugin README. The design
+  phases cannot run without it.
 
 Check `docs/progress.md` for an incomplete run and resume from that phase.
 
@@ -60,14 +63,19 @@ Checkpoint.
 
 Read `protocol-repo-standards`.
 
-- Initialise the repository if needed. Create `.gitignore` from the plugin's
-  `templates/gitignore.template` plus stack-specific entries.
+- Initialise the repository if needed, and create the branch
+  `prototype/NN-short-name` before the first commit. Never work on `main`.
+- Create `.gitignore` from `${CLAUDE_PLUGIN_ROOT}/templates/gitignore.template` plus
+  stack-specific entries.
+- Create `CLAUDE.md` from `${CLAUDE_PLUGIN_ROOT}/templates/CLAUDE.template.md` and
+  fill in the project specifics. Agents load it at startup. If a `CLAUDE.md` already
+  exists, add to it rather than replacing it.
 - Scaffold the stack per the environment recipe in `docs/config.md`.
 - Stand up **one tier only: preview.** An access-protected, `noindex` deployment
   so the client can click a link. No CI, no staging, no production, no database.
 - Create `docs/environment.md` recording the recipe and marking tiers as
   "preview only — full tiers at Milestone 0".
-- Create the branch `prototype/NN-short-name`. Never work on `main`.
+- Commit the scaffold together with `docs/`.
 
 Milestone 0 builds the full three tiers later. This phase builds only what is
 needed to show the client something clickable.
@@ -165,7 +173,7 @@ Present:
 
 Feedback → loop to the relevant phase and return here.
 
-Approved → mark it in `docs/progress.md`, write the push command into
+Approved → record Gate 2 in `docs/progress.md`, write the push command into
 `docs/pr-draft.md` so the human can merge `prototype/NN-*` into `main`, and tell
 them the next step is **`/spark:dev`** for Milestone 0.
 

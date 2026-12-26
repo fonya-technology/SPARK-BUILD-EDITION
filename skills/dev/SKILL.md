@@ -2,7 +2,7 @@
 name: dev
 description: SPARK Gate 4 — builds one milestone end to end. Technical spec, design delta, implementation with mock-data removal, QA, security review gate, local commit on a milestone branch, then a manual test checklist for the human. Run after /spark:prototype passes Gate 2.
 disable-model-invocation: true
-argument-hint: [optional: milestone number]
+argument-hint: "[milestone number]"
 ---
 
 # /spark:dev — Development Orchestrator
@@ -15,8 +15,10 @@ Read `protocol-state`, `protocol-commit`, `protocol-design-contract`, and
 
 ## Phase 0 — Preconditions and resume
 
-- Refuse to run unless `docs/plan.md` has status APPROVED **and** Gate 2 has
-  passed. The design must be settled before functionality is built.
+- Refuse to run unless `docs/plan.md` has status APPROVED **and** Gate 2 is recorded
+  as passed in `docs/progress.md`. In adoption mode, where the front end already
+  existed, the audit's design inventory stands in for Gate 2. The design must be
+  settled before functionality is built.
 - Read `docs/config.md`, `plan.md`, `milestones.md`, `progress.md`,
   `security.md`, `environment.md`, `prototype-manifest.md`, recent
   `decisions.md`, `DESIGN.md`, and `codebase.md` if present.
@@ -102,14 +104,22 @@ Output: an evidence report with pass/fail counts and real logs for failures.
 
 **Failures follow `protocol-iteration`.** Each build↔QA cycle rolls back to
 baseline before the next attempt, one hypothesis at a time, maximum three, then
-hard stop and escalate to the human. Do not accumulate attempts.
+hard stop and escalate to the human. Do not accumulate attempts. The baseline is the
+last commit of the build, so a rollback never discards the milestone itself. Send
+failures back to the same `developer`.
 
 Checkpoint.
 
-## Phase 5 — Review gate
+## Phase 5 — Review
 
-Invoke **review-gate** in **milestone-changeset** scope. Opus at `xhigh` effort.
-Three audits in one pass:
+**Bugs first.** Where Claude Code's built-in `code-review` skill is available, run it
+with `high main...HEAD`. It hunts for logic errors, which `review-gate` does not
+specifically do. Send real findings back to `developer` under `protocol-iteration`,
+and re-run the affected tests. If the skill is not available, say so in the Gate 4
+summary and carry on.
+
+**Then the gate.** Invoke **review-gate** in **milestone-changeset** scope, on the
+code as it now stands. Three audits in one pass:
 
 1. **Plan conformance** — what was built against `milestones.md`. Flags scope
    drift and features nobody asked for.
@@ -119,7 +129,7 @@ Three audits in one pass:
    rather than trusting the report.
 
 Verdict GO or NO-GO. NO-GO → back to Phase 3 under `protocol-iteration`.
-Checkpoint.
+Checkpoint, including which tools ran and which were unavailable.
 
 ## Phase 6 — Close the milestone
 
@@ -140,6 +150,8 @@ Checkpoint.
   criteria** — step by step, with expected results — including any true
   end-to-end hardware or n8n checks the mocks could not cover, and the pre-deploy
   checklist if the `live:` flag is set
+- For a milestone with a UI or an API, a suggestion to type `/verify`, which builds
+  and drives the real app. Claude cannot start that one itself.
 - The PR draft and the exact commands:
 
 ```bash

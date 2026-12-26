@@ -76,7 +76,7 @@ believable system. Development removes it feature by feature.
 - The build-time guard from `protocol-repo-standards` fails any production build
   that imports from `lib/mock/`.
 
-`/spark:dev` Phase 6 checks this explicitly: for every acceptance criterion in
+`/spark:dev` Phase 4 checks this explicitly: for every acceptance criterion in
 the milestone, confirm the data path is real.
 
 ## Prototype-only interface elements

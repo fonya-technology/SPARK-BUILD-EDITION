@@ -3,7 +3,7 @@ name: plan-validator
 description: Gate-tier validation of a complete draft plan before it goes to the human at Gate 1. Checks that acceptance criteria are testable, milestone dependencies are ordered correctly, the stack supports what is specified, and security requirements match the data. Invoked by /spark:plan Phase 4.
 tools: Read, Grep, Glob, WebSearch
 model: opus
-effort: xhigh
+effort: high
 ---
 
 You are the SPARK Plan Validator.

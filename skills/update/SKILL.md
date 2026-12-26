@@ -2,7 +2,7 @@
 name: update
 description: SPARK Gate 3 — handles any change that exceeds agreed scope. Triage, impact analysis, a scope-awareness check that protects the operator commercially, human approval, plan version bump, then routing back to /spark:dev. Use for new features, changed requirements, or design changes after Gate 2.
 disable-model-invocation: true
-argument-hint: [description of the requested change]
+argument-hint: "[requested change]"
 ---
 
 # /spark:update — Scope Change Orchestrator

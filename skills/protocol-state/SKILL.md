@@ -14,16 +14,36 @@ is survivable if and only if the last completed phase is on disk.
 ## Who writes what
 
 **Orchestrator skills own every state file write.** Agents run in isolated
-contexts, several have no Write tool at all, and an agent that "forgot" to
+contexts, most have no Write tool at all, and an agent that "forgot" to
 checkpoint leaves state silently wrong — which is worse than state that is
 obviously missing.
 
-- **Agents** receive context, do work, and **return content**. The only agent
-  that touches git history is `developer` (code commits).
+- **Agents** receive context, do work, and **return content**. The only agents
+  that touch git history are the builders: `developer`, `prototyper`,
+  `hardware-engineer`, and `n8n-engineer` (code commits).
 - **Orchestrators** read state → invoke an agent → **write the result to the
   correct file** → update `progress.md` → move to the next phase.
 
 Never assume an agent wrote a file. Verify or write it yourself.
+
+## Running agents
+
+Agents run in the background by default, and their reports arrive in a later turn.
+
+- **Wait for the report.** Never start the next phase, write state, or summarise a
+  result on the strength of an agent that is still running.
+- **One builder at a time.** Two agents editing or building in the same working
+  tree corrupt each other's work. Only read-only reviewers run side by side.
+- **Give them what they need.** An agent does not see this conversation. Pass the
+  milestone, the acceptance criteria, and the paths of the state files to read.
+  Its own protocols load by themselves.
+- **Agents cannot ask the operator anything.** When a report comes back with an
+  open question, you ask it, then continue the same agent with the answer.
+- **Continue, do not restart.** To follow up on an agent's own work — a fix to what
+  it built, a re-attack on what it found — message that agent rather than starting
+  a new one, so it keeps its context.
+- **A partial report is not a result.** If an agent was cut off by a usage limit,
+  checkpoint what is on disk and finish that work before moving on.
 
 ## Where state lives
 
@@ -48,11 +68,12 @@ without being told they exist.
 | `architecture.md` | `/spark:dev` each milestone close | Technical documentation, grown incrementally, becomes the handover core |
 | `decisions.md` | all orchestrators | Append-only log: what was decided, by which phase, when |
 | `progress.md` | all orchestrators, every phase | Live checkpoint and blockers — the resume point |
-| `security.md` | `/spark:plan`, `/spark:audit`, `/spark:dev` | Requirements and findings, tagged by severity |
+| `security.md` | `/spark:plan`, `/spark:audit`, `/spark:dev`, `/spark:finalize` | Requirements and findings, tagged by severity |
+| `fix-log.md` | `/spark:fix`, any fix loop | Hypotheses tested, eliminated, and confirmed |
 | `codebase.md` | `/spark:audit` | Legacy codebase map (existing projects only) |
 | `finalize-report.md` | `/spark:finalize` | Whole-project security, performance, and edge-case findings |
 | `manual-test-script.md` | `/spark:finalize` | Consolidated pre-handover manual test script |
-| `pr-draft.md` | `/spark:dev` | Ready PR title and body per milestone |
+| `pr-draft.md` | `/spark:prototype`, `/spark:dev`, `/spark:fix`, `/spark:finalize` | Ready PR title and body per milestone |
 | `reports/*.md` | `/spark:document` | Weekly and monthly progress reports |
 
 Two files live at the repository root rather than in `docs/`, because the
@@ -78,7 +99,7 @@ has not run."
 # SPARK Config
 
 project_created: <date>
-spark_edition: Build Edition v1.0
+spark_edition: Build Edition v1.1
 stack: <filled in at Gate 1 — the human's chosen stack>
 environment_recipe: <filled in at Gate 1 — matches the stack>
 deploy_target: <Vercel | VPS | client infra | TBD>
@@ -88,10 +109,10 @@ live: false
 
 ## Usage note
 Agents declare their own `model` and `effort` in the plugin's agents/ directory.
-Gate-tier agents (challenger, plan-validator, review-gate, performance-auditor)
-run Opus at `xhigh`. If usage limits bite, lower `effort` first and drop to
-`model: sonnet` only if that is not enough — the protocol still works, with
-weaker judgment at the gates.
+The three adversarial agents (challenger, review-gate, pentester) run Opus at
+`xhigh`. If usage limits bite, lower `effort` first and drop to `model: sonnet`
+only if that is not enough — the protocol still works, with weaker judgment at
+the gates.
 ```
 
 **`docs/progress.md`**
@@ -102,6 +123,10 @@ weaker judgment at the gates.
 current_command: none
 current_phase: none
 last_updated: <date>
+
+## Gates
+- Gate 1 (plan): not passed
+- Gate 2 (prototype): not passed
 
 ## Blockers
 (none yet)
@@ -131,6 +156,8 @@ Every orchestrator, every phase:
 - **After a phase**: append to `decisions.md` (what happened and why), update
   `progress.md` (`current_command`, `current_phase`, `last_updated`), and write
   whatever file that phase owns.
+- **At a gate**: record approval under `## Gates` with the date, in the operator's
+  own words where possible. Commands that depend on a gate read it from there.
 - **On failure or interruption**: still checkpoint what completed before the
   failure. A stale or wrong checkpoint is worse than no checkpoint.
 - **Blockers** go in `progress.md` under `## Blockers` with the date they
@@ -144,6 +171,10 @@ command being run and the phase is incomplete, **announce the checkpoint and
 resume from that phase**. Never restart from Phase 0.
 
 `/spark:status` is the read-only way to inspect this without resuming anything.
+
+The plugin's hooks put the checkpoint in front of you when a session starts and
+after a compaction. That is a reminder, not permission to resume: only the
+operator starts a command. The files stay the source of truth.
 
 ## Versioning plan.md
 
@@ -172,4 +203,5 @@ operator.
 the decision stays with the operator.
 
 Never proceed past a gate without explicit approval. "The user did not object"
-is not approval.
+is not approval. Neither is an auto-approving permission mode, a `/goal`, or a
+`/loop`: those decide whether tools may run, not whether the work is accepted.

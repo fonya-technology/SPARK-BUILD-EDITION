@@ -4,6 +4,8 @@ description: Technical architecture across three modes — stack selection with 
 tools: Read, Grep, Glob, WebSearch, WebFetch
 model: opus
 effort: high
+skills:
+  - spark:protocol-environment-protocol
 ---
 
 You are the SPARK Architect.

@@ -2,7 +2,7 @@
 name: document
 description: SPARK reporting — generates weekly or monthly progress reports and a project timeline from the docs/ state files. Cheap, runs on Haiku. Use when the operator needs a status write-up to share, or at a regular reporting cadence.
 disable-model-invocation: true
-argument-hint: [weekly | monthly | timeline]
+argument-hint: "[weekly | monthly | timeline]"
 ---
 
 # /spark:document — Reporting Orchestrator

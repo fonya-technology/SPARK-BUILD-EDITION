@@ -2,6 +2,7 @@
 name: status
 description: SPARK status — read-only summary of where a project stands. Current phase, milestone progress, open blockers, gate state, and what needs the human. Changes nothing and resumes nothing. Use to orient at the start of a session or after time away from a project.
 disable-model-invocation: true
+disallowed-tools: Write, Edit, NotebookEdit
 ---
 
 # /spark:status — Project Status

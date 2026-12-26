@@ -16,8 +16,9 @@ review discipline as everything else.
 
 ## The loop
 
-1. **Sentry detects** a production error and produces an analysis and a proposed
-   fix on a branch.
+1. **Sentry detects** a production error. Seer finds the root cause and hands it to
+   the Claude Agent, which puts a proposed fix on a branch. Leave automatic pull
+   request creation off in Seer's settings, so the review below comes first.
 2. **The operator reviews the branch** before anything else happens. An automated
    fix on a live client system is not merged unread.
 3. **`review-gate` runs in `branch-diff` scope** against the fix branch: security
@@ -33,6 +34,8 @@ review discipline as everything else.
 ## Branch naming
 
 `fix/sentry-<issue-id>` so the branch traces back to the issue that produced it.
+Sentry may choose its own name. Create this branch from it before changing
+anything, and keep the issue link in the commit body.
 
 ## Cross-project tracking
 
