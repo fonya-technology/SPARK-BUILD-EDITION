@@ -1,12 +1,14 @@
 {
   "name": "spark",
-  "version": "1.0.0",
+  "displayName": "SPARK Build Edition",
+  "version": "1.1.0",
   "description": "SPARK Build Edition — a file-based agentic development protocol for Claude Code. Turns a solo developer into a full production team: plan interrogation, client-approved prototyping in the real stack, milestone-gated development, QA, security review, and handover. Four human gates, persistent state in docs/, deterministic guardrails via hooks.",
   "author": {
     "name": "Fonya Technology",
-    "url": "https://github.com/fonya"
+    "url": "https://github.com/fonya-technology"
   },
-  "homepage": "https://github.com/fonya/spark",
+  "homepage": "https://github.com/fonya-technology/SPARK-BUILD-EDITION",
+  "repository": "https://github.com/fonya-technology/SPARK-BUILD-EDITION",
   "license": "MIT",
   "keywords": [
     "agentic-development",

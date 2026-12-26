@@ -1,5 +1,69 @@
 # Changelog
 
+## 1.1.0 — 2026-12-27
+
+Brings SPARK up to date with Claude Code 2.1.358 and fixes several places where the
+protocol was not doing what it said.
+
+### Fixed
+
+- **Agents never received their protocols.** Agent instructions said "read
+  `protocol-commit`", but subagents only get a skill through the `skills` field or the
+  Skill tool, and no agent had either. Each agent now preloads its protocols.
+- **The guard ignored PowerShell.** It watched only the Bash tool, so on Windows a
+  `git push` through PowerShell went straight through.
+- **The guard missed** `git -C … reset --hard`, `git reset -q --hard`, forced
+  `git clean`, `gh pr create` and `gh pr merge`, and shell writes to `.env`.
+- **The guard blocked harmless commands**: searching for the text "git push", commits
+  in another folder, and creating a branch and committing in one command.
+- **Rolling back a failed fix erased the fix log.** The rollback restored the whole
+  tree, including `docs/fix-log.md`, so an interrupted session could retry a
+  hypothesis already ruled out. `docs/` is now excluded.
+- **`/spark:fix` always saw a dirty tree**, because it opened the fix log before
+  checking. The check now ignores `docs/`.
+- **The pentest loop could not work.** The pentester was told to drive fixes with no
+  tools to edit files, and to re-attack a staging tier that no agent could update.
+  Fixing now belongs to `developer`, and the fix must reach stage before the re-attack.
+- **Gate 2 had nowhere to be recorded**, though `/spark:dev` depended on it.
+  `progress.md` now has a Gates section.
+- `/spark:dev` could be read as rolling a whole milestone back to its start after one
+  failed fix. The baseline is now stated.
+- README: wrong install address, wrong agent count, missing pentester.
+
+### Added
+
+- **`finding-verifier` agent.** Tries to disprove each finding before it reaches you.
+- **Parallel review in `/spark:finalize`.** Security, conformance, and performance
+  reviewers run side by side, followed by the verifier.
+- **Context hooks.** Claude sees the checkpoint when a session starts and after a
+  compaction, and the compaction summary is told what must survive.
+- **Built-in tools, when present**: `/code-review` and `/verify` in `/spark:dev`,
+  `/run` in QA, and the `security-guidance` and `claude-security` plugins.
+- **Rules for running agents** in `protocol-state`, now that agents run in the
+  background by default.
+- `tests/test_guard.py`, covering the hooks.
+- The `pentester` agent and `protocol-pentest`, added after 1.0.0 but never listed.
+
+### Changed
+
+- **The guard applies only inside SPARK projects**, recognised by `docs/config.md`.
+- **Effort levels.** `high` for developer, QA, hardware, and n8n (was `medium`); `high`
+  for plan-validator and performance-auditor (was `xhigh`). Models are unchanged.
+- `/spark:plan` offers the `INITIAL.md` template when the file is missing.
+- `/spark:prototype` checks that Impeccable is installed and creates `CLAUDE.md`.
+- `/spark:status` can no longer use the file-editing tools.
+
+### Existing projects
+
+Works as is. In a project started on 1.0.0, add this to `docs/progress.md` so
+`/spark:dev` can see the gates you already passed:
+
+```markdown
+## Gates
+- Gate 1 (plan): passed <date>
+- Gate 2 (prototype): passed <date>
+```
+
 ## 1.0.0 — SPARK Build Edition
 
 First release. Forked from SPARK Protocol v1.2, which covered the full arc from

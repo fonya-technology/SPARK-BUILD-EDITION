@@ -4,6 +4,8 @@
 .claude/
 CLAUDE.md
 .impeccable-cache/
+.impeccable/hook.*.json
+CLAUDE-SECURITY-*/
 
 # ── Environment ──────────────────────────────────────────────────
 .env

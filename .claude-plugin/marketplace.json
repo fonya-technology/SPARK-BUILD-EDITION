@@ -1,15 +1,16 @@
 {
   "name": "fonya",
+  "description": "Fonya Technology's Claude Code plugins.",
   "owner": {
     "name": "Fonya Technology",
-    "url": "https://github.com/fonya"
+    "url": "https://github.com/fonya-technology"
   },
   "plugins": [
     {
       "name": "spark",
       "source": "./",
       "description": "SPARK Build Edition — agentic development protocol for Claude Code. Plan interrogation, real-stack prototyping, milestone-gated builds, four human gates.",
-      "version": "1.0.0"
+      "version": "1.1.0"
     }
   ]
 }
