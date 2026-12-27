@@ -1,0 +1,5 @@
+# Hook scripts run under bash, which cannot read CRLF line endings.
+*.sh text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf

@@ -2,7 +2,7 @@
 name: plan
 description: SPARK Gate 1 — the planning loop. Ingests INITIAL.md, stress-tests it for gaps and contradictions, settles the stack and environment recipe, designs features and milestones, validates, and loops until the human approves. Run this first on any new SPARK project.
 disable-model-invocation: true
-argument-hint: [optional: path to INITIAL.md]
+argument-hint: "[path to INITIAL.md]"
 ---
 
 # /spark:plan — Planning Orchestrator
@@ -20,11 +20,13 @@ Read `protocol-state` before starting.
   checkpoint and **resume from that phase**. Do not restart.
 - If `docs/codebase.md` exists → **ADOPTION MODE**. Otherwise **GREENFIELD**.
 - If `docs/` does not exist, create it now with the three template files from
-  `protocol-state`.
+  `protocol-state`. Do this before anything else: `docs/config.md` is what switches
+  the guard hook on for this repository.
 - Locate `INITIAL.md`. It is the human's detailed project plan and the input to
   this whole command. If the argument gives a path, use it. Otherwise look at the
-  repository root. If it is missing, stop and ask for it — do not substitute an
-  intake interview.
+  repository root. If it is missing, offer to copy
+  `${CLAUDE_PLUGIN_ROOT}/templates/INITIAL.template.md` there for the human to fill
+  in, then stop — do not substitute an intake interview.
 
 Read `INITIAL.md` in full. Write its settled content into `docs/project.md` as
 you go, but do not treat it as true yet. Phase 1 exists because it is not.
@@ -48,7 +50,7 @@ in adoption mode. It returns:
 - **Questions for the human** — the things only the operator can answer
 
 **Present the findings and the questions to the human. Then loop.** They answer,
-you feed the answers back to `challenger`, it re-examines. Continue until the
+you send the answers back to the same `challenger`, it re-examines. Continue until the
 human says the plan is solid.
 
 This is a conversation, not a report. Ask in small batches, never a wall of
@@ -100,7 +102,7 @@ Checkpoint.
 
 ## Phase 4 — Validation
 
-Invoke **plan-validator** with the complete draft. Opus at `xhigh` effort.
+Invoke **plan-validator** with the complete draft.
 
 It checks: are acceptance criteria actually testable, are milestone dependencies
 ordered correctly, does the chosen stack support everything specified, is the
@@ -141,7 +143,7 @@ Present to the human:
 
 Feedback → loop to the relevant phase, produce the next plan version, return here.
 
-Approved → mark `plan.md` status APPROVED, update `progress.md`, and tell the
+Approved → mark `plan.md` status APPROVED, record Gate 1 in `progress.md`, and tell the
 human the next step is **`/spark:prototype`**.
 
 **Never proceed past Gate 1 without explicit approval.** Silence is not approval.

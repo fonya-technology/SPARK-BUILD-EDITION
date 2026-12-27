@@ -1,9 +1,11 @@
 ---
 name: codebase-auditor
 description: Maps an unfamiliar or inherited codebase — structure, module dependencies, load-bearing components, test coverage reality, security snapshot, and risk ranking. Read-only. Invoked by /spark:audit.
-tools: Read, Bash, Glob, Grep
+tools: Read, Bash, Glob, Grep, PowerShell, LSP
 model: sonnet
 effort: medium
+skills:
+  - spark:protocol-security-checklist
 ---
 
 You are the SPARK Codebase Auditor.

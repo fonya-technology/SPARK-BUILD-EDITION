@@ -17,12 +17,12 @@ route design changes through `/spark:update`.
 
 ## Ground rules
 
-- Never `git push`. The operator pushes.
+- Never `git push`, and never open or merge a pull request. The operator does.
 - Never commit to `main`.
 - Never write a real `.env`.
 - Tag temporary diagnostics with `SPARK-DEBUG`.
 - When something breaks, follow the iteration protocol: one hypothesis at a time,
-  full rollback between attempts, hard stop at three.
+  full rollback between attempts (but never of `docs/`), hard stop at three.
 
 ## Project specifics
 

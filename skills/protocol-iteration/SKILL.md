@@ -46,8 +46,11 @@ implementing before the cause is named, because it makes flailing possible.
 
 ```bash
 git rev-parse HEAD                 # record this
-git status --porcelain             # record this
+git status --porcelain -- ':/' ':(top,exclude)docs'   # record this
 ```
+
+`docs/` is left out on purpose. The fix log lives there, and you are writing to it
+throughout this loop.
 
 If the working tree is dirty, **stop and ask the operator**. You cannot roll back
 to a baseline that was never clean, and silently absorbing their uncommitted work
@@ -74,11 +77,14 @@ deliberate, never accumulated by accident.
 ### Rolling back
 
 ```bash
-git restore --staged --worktree -- .
+git restore --staged --worktree -- ':/' ':(top,exclude)docs'
 ```
 
-Then delete untracked files that are absent from the baseline `git status`
-snapshot, one path at a time.
+**Never roll back `docs/`.** A plain `git restore .` would also erase the entry
+recording which hypothesis just failed, and the next session would try it again.
+
+Then delete untracked files outside `docs/` that are absent from the baseline
+`git status` snapshot, one path at a time.
 
 Delete only those paths. A blind `git clean -fd` would remove untracked files
 that existed before this fix began — local notes, scratch data, the operator's
@@ -87,6 +93,9 @@ own work in progress.
 `git reset --hard` is not available and should not be attempted. The SPARK guard
 hook blocks it, correctly: it is unrecoverable, and a debugging loop is exactly
 where an unrecoverable command does the most damage.
+
+Do not rely on Claude Code's `/rewind` here either. It does not track changes made
+by shell commands or by most agents. Git is the rollback.
 
 ## Phase 4 — Minimise before committing
 
@@ -197,6 +206,11 @@ original problem, not the problem plus three attempts' worth of debris.
 | `/spark:fix` | The whole command is this loop |
 | `/spark:dev` Phase 3–4 | Each build↔QA cycle rolls back before the next |
 | `/spark:update` | When impact analysis routes to a fix |
+| `/spark:finalize` | Each pentest finding gets its own loop, then a re-attack |
 | Sentry maintenance | Same loop, on the fix branch, before the PR opens |
 
-In all four the cap is three and the stop is hard.
+In all of them the cap is three and the stop is hard.
+
+In `/spark:dev` the baseline is **the last commit of the milestone build**, not the
+commit the milestone started from. Rolling back discards the failed fix, never the
+milestone.

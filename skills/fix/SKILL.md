@@ -2,7 +2,7 @@
 name: fix
 description: SPARK fix orchestrator — repairs broken behaviour or appearance without accumulating damage. Triage, baseline anchoring, one hypothesis per attempt with full rollback between attempts, hard stop after three, then minimise and commit. Use for anything broken that is already in scope; out-of-scope changes route to /spark:update.
 disable-model-invocation: true
-argument-hint: [description of what is broken]
+argument-hint: "[what is broken]"
 ---
 
 # /spark:fix — Fix Orchestrator
@@ -45,10 +45,11 @@ Open an entry in `docs/fix-log.md`.
 
 ```bash
 git rev-parse HEAD
-git status --porcelain
+git status --porcelain -- ':/' ':(top,exclude)docs'
 ```
 
-Record both in the fix log. **If the working tree is dirty, stop and ask the
+Record both in the fix log. `docs/` is excluded because the fix log you just opened
+lives there. **If anything else is dirty, stop and ask the
 human.** You cannot roll back to a baseline that was never clean.
 
 Branch: use the open `milestone/NN-*` branch if there is one, otherwise create
@@ -67,11 +68,12 @@ For each hypothesis in rank order:
 Rollback:
 
 ```bash
-git restore --staged --worktree -- .
+git restore --staged --worktree -- ':/' ':(top,exclude)docs'
 ```
 
-then delete only untracked paths absent from the baseline snapshot. Never
-`git clean -fd`. Never `git reset --hard` — the guard hook blocks it, correctly.
+then delete only untracked paths outside `docs/` that are absent from the baseline
+snapshot. Rolling back `docs/` would erase the record of what you just ruled out.
+Never `git clean -fd`. Never `git reset --hard` — the guard hook blocks it, correctly.
 
 Tag every diagnostic with `// SPARK-DEBUG` so the sweep is a grep.
 

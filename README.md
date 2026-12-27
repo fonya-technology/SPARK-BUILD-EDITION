@@ -3,7 +3,7 @@
 A Claude Code plugin that turns a solo developer into a full production team.
 
 SPARK is a file-based protocol for building client software with AI agents. It
-splits the work across fifteen specialised agents, keeps project state in files
+splits the work across seventeen specialised agents, keeps project state in files
 rather than in a context window, and puts four human approval gates in the places
 where a wrong decision is expensive to unwind.
 
@@ -22,12 +22,20 @@ is a different edition.
 
 ## Requirements
 
-- [Claude Code](https://claude.com/claude-code)
+- [Claude Code](https://claude.com/claude-code), kept up to date. Tested on 2.1.358
 - Git
 - Python 3 — used by the guard hook
 - [Impeccable](https://impeccable.style/) — the design plugin `/spark:prototype`
   relies on
 - Bash. On Windows, Git Bash
+
+Optional. SPARK uses these when they are there and says so when they are not:
+
+- `security-guidance` — Anthropic's plugin that reviews code as it is written
+- `claude-security` — Anthropic's whole-codebase vulnerability scan, for
+  `/spark:finalize`
+
+Both add to your usage.
 
 ---
 
@@ -35,18 +43,33 @@ is a different edition.
 
 ```bash
 # in Claude Code
-/plugin marketplace add <your-github-username>/spark
+/plugin marketplace add fonya-technology/SPARK-BUILD-EDITION
 /plugin install spark@fonya
+
+# the design plugin
+/plugin marketplace add pbakaus/impeccable
+/plugin install impeccable@impeccable
+
+# optional
+/plugin install security-guidance@claude-plugins-official
+/plugin install claude-security@claude-plugins-official
 ```
 
-Restart Claude Code. It only picks up plugin directories that existed at session
-start.
+To update later, in a terminal:
+
+```bash
+claude plugin marketplace update fonya
+claude plugin update spark@fonya
+```
+
+Start a new session afterwards.
 
 Verify:
 
 ```bash
-/doctor                    # confirms skills and agents loaded
-claude plugin validate .   # if you cloned the repo
+/status                    # lists any agent, skill, or hook that failed to load
+claude plugin validate .   # in a terminal, if you cloned the repo
+python tests/test_guard.py # the same, tests the guard hook
 ```
 
 ---
@@ -54,9 +77,9 @@ claude plugin validate .   # if you cloned the repo
 ## Quickstart
 
 ```bash
-# 1. Write down everything you know about the project
-cp <plugin>/templates/INITIAL.template.md ./INITIAL.md
-# fill it in
+# 1. Write down everything you know about the project.
+#    With no INITIAL.md yet, this offers you a template to fill in.
+/spark:plan
 
 # 2. Plan. The challenger will argue with you. That is the point.
 /spark:plan
@@ -89,7 +112,9 @@ No agent remembers anything between sessions. `docs/` does.
 Every phase checkpoints to disk before the next one starts. When a session dies
 mid-milestone — and it will, whether from a context limit, a usage limit, or a
 closed laptop — the next `/spark:dev` reads `docs/progress.md`, announces the
-checkpoint, and resumes from that phase rather than starting over.
+checkpoint, and resumes from that phase rather than starting over. A hook also shows
+Claude the checkpoint whenever a session starts or a long conversation is
+compacted, so it does not lose its place mid-milestone.
 
 `docs/` is committed. It is the project's paper trail: what was decided, when,
 why, and what was explicitly ruled out. On a client engagement that record is
@@ -154,16 +179,23 @@ seconds.
 
 ### Guardrails that are not instructions
 
-Three rules are enforced by a `PreToolUse` hook rather than by asking politely:
+These are enforced by a `PreToolUse` hook rather than by asking politely, in both
+Bash and PowerShell:
 
-- `git push` is blocked. You push, always.
+- Pushing, and opening or merging pull requests, is blocked. You do that, always.
 - Commits to `main` or `master` are blocked.
 - Writes to real `.env` files are blocked. `.env.example` only.
+- Hard reset, forced clean, and history rewrite are blocked.
 
-Destructive git operations — force push, hard reset, history rewrite — are
-blocked too.
+This matters more in auto mode, which by default lets Claude push to your repository
+without asking.
 
-An instruction is probabilistic. A hook is not.
+The guard applies only inside SPARK projects, which it recognises by
+`docs/config.md`. Your other repositories are untouched. A new project is covered
+from the moment `/spark:plan` creates that file.
+
+An instruction is probabilistic. A hook is not. It is still a guardrail against
+honest mistakes, not a security boundary: protect `main` on GitHub as well.
 
 ---
 
@@ -196,6 +228,8 @@ None of these auto-trigger. They run when you type them.
 | `designer` | Opus | Screens, roles, states — what is on screen and who sees it |
 | `feature-designer` | Opus | Features, acceptance criteria, milestone breakdown |
 | `review-gate` | Opus | Plan conformance, security, and evidence integrity |
+| `finding-verifier` | Opus | Tries to disprove each finding before you see it |
+| `pentester` | Opus | Attacks the staging tier, then re-attacks after each fix |
 | `performance-auditor` | Opus | Whole-project performance before handover |
 | `prototyper` | Sonnet | Builds prototype screens in the real stack |
 | `developer` | Sonnet | Implements milestones with tests |
@@ -206,10 +240,15 @@ None of these auto-trigger. They run when you type them.
 | `n8n-engineer` | Sonnet | Workflows as versioned repository artifacts |
 | `scribe` | Haiku | Reports and PR drafts from state files |
 
-Each agent also declares an `effort` level: `xhigh` for the four gate-tier
-agents, `high` for architecture and design, `medium` for builders and verifiers,
-`low` for the scribe. Judgment is spent where a wrong answer is expensive and
-saved everywhere else.
+Each agent also declares an `effort` level: `xhigh` for the three whose job is to
+attack something (challenger, review-gate, pentester), `high` for design,
+development, and QA, `medium` for the prototyper, auditor, and tech writer, `low` for
+the scribe. Judgment is spent where a wrong answer is expensive and saved everywhere
+else.
+
+Each agent loads the protocols it works under through the `skills` field in its
+frontmatter. If you add a protocol an agent must follow, list it there. Telling an
+agent to "read protocol-x" in its instructions does nothing on its own.
 
 If usage limits bite, lower `effort` before touching `model`. Dropping the Opus
 agents to `model: sonnet` works too, with weaker judgment at the gates.
@@ -263,11 +302,27 @@ Everything is markdown. Edit it.
 - Shared rules → `skills/protocol-*/SKILL.md`
 - Guardrails → `hooks/scripts/guard.py`
 
-To disable the guard temporarily, set `SPARK_GUARD_OFF=1`. If you find yourself
-doing that during a build, the protocol is telling you something.
+To disable the guard temporarily, start Claude Code with `SPARK_GUARD_OFF=1` set. If
+you find yourself doing that during a build, the protocol is telling you something.
 
-On Windows without Git Bash the hook will not fire. The rules still stand; they
-are just no longer enforced mechanically.
+After changing the guard, run `python tests/test_guard.py`.
+
+On Windows the hooks need Git Bash. Without it they fail, and Claude Code may refuse
+tool calls until you install it.
+
+---
+
+## Working with Claude Code's own features
+
+| Feature | With SPARK |
+|---|---|
+| `/code-review` | `/spark:dev` runs it before the review gate |
+| `/verify` | Type it yourself at Gate 4 to see the real app driven |
+| Auto mode | Fine. The guard still blocks what matters |
+| `/rewind` | Not a substitute for the rollback in `protocol-iteration`. It misses changes made by commands and most agents |
+| `/goal`, `/loop` | Do not wrap a `/spark:` command in these. They push Claude to keep going at the exact points where SPARK needs it to stop: the gates and the three-attempt limit |
+| `/ship`, `/batch` | Not during SPARK work. They push and open pull requests, which the guard blocks |
+| Agent teams, parallel worktrees | Not used. Milestones are ordered because they depend on each other |
 
 ---
 
@@ -282,6 +337,13 @@ which is worse than state that is obviously missing.
 **QA runs things.** It does not read code and form an opinion. Every claim in a
 QA report has a command and its output behind it.
 
+**Findings are cross-examined.** At finalisation, a second agent tries to disprove
+each finding before it reaches you. A report full of false alarms gets skimmed, and
+the real problem gets skimmed with it.
+
+**Whoever fixes a hole does not certify it.** The pentester attacks, the developer
+fixes, the pentester attacks again.
+
 **The review gate re-runs tests it was told passed.** A failure there is more
 serious than any bug, because it means the whole report is unreliable.
 
@@ -293,7 +355,7 @@ one artifact that would have warned you early.
 
 ## Credits
 
-Built by [Fonya Technology](https://github.com/fonya). Design work is handled by
+Built by [Fonya Technology](https://github.com/fonya-technology). Design work is handled by
 [Impeccable](https://impeccable.style/).
 
 ## License

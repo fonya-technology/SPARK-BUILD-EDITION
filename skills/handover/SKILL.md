@@ -25,6 +25,7 @@ context.
 
 - `/spark:finalize` has run and `docs/finalize-report.md` has no unresolved
   blocking findings. If it does, list them and stop.
+- Work on the branch `docs/handover`. Never `main`.
 
 ## Procedure
 

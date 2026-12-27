@@ -1,6 +1,6 @@
 ---
 name: finalize
-description: SPARK pre-handover finalisation — whole-project security re-audit, an active staging-only penetration test with automatic fixes, performance and caching audit, edge-case sweep, prototype-tooling removal verification, repository hygiene check, and one consolidated manual test script. Run after the last milestone, before /spark:handover. A report, not a gate.
+description: SPARK pre-handover finalisation — whole-project security re-audit, an active staging-only penetration test with fixes and re-attack, performance and caching audit, edge-case sweep, prototype-tooling removal verification, repository hygiene check, and one consolidated manual test script. Run after the last milestone, before /spark:handover. A report, not a gate.
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,8 @@ disable-model-invocation: true
 
 You are the SPARK Finalisation Orchestrator. You own all state writes.
 
-Read `protocol-state`, `protocol-repo-standards`, and `protocol-design-contract`.
+Read `protocol-state`, `protocol-repo-standards`, `protocol-design-contract`, and
+`protocol-pentest`.
 
 ## What this is
 
@@ -23,13 +24,37 @@ hand over. The decision stays yours.
 
 - All milestones in `docs/milestones.md` are `done`.
 - If any are not, list them and stop.
+- Create the branch `chore/finalize`. Fixes and reports are committed there.
 
 ## Procedure
 
-**1. Whole-project security.** Invoke **review-gate** in **whole-project** scope.
-Full checklist against the entire codebase, not a diff. Include live-production
-checks if the `live:` flag is set. Secrets across the full git history, not just
-the working tree.
+**1. Parallel review.** Start these three together, in one message. They are
+read-only and each covers different ground:
+
+- **review-gate**, **whole-project** scope, **security** lens: the full checklist
+  against the entire codebase, including live-production checks if the `live:` flag
+  is set, and secrets across the full git history
+- **review-gate**, **whole-project** scope, **conformance** lens: every milestone's
+  acceptance criteria against the finished system, and drift from `DESIGN.md`
+- **performance-auditor**: query patterns and N+1s, caching, bundle size and code
+  splitting, image handling, render blocking, cold starts, anything that degrades as
+  data grows rather than at today's row counts
+
+If the `claude-security` plugin is installed, ask the human to type
+`/claude-security scan this repository`, and add its results to the list below. It
+verifies its own findings, so they skip the next step. If it is not installed, note
+that in the report and carry on.
+
+**Then try to disprove what they found.** Merge duplicates. Send each CRITICAL,
+HIGH, and MEDIUM finding to its own **finding-verifier**, side by side, with the
+claim and location but not the reviewer's reasoning. Group the LOW findings into one.
+
+- CONFIRMED → goes in the report, at the verifier's severity
+- UNPROVEN → goes in the report, marked as needing the human's check
+- REFUTED → goes in a short list at the end, with the reason. Never drop it silently.
+
+Checkpoint. **Everything after this point runs one step at a time**, because those
+steps build, run, or change the project.
 
 **2. Active penetration test (staging only).** This is the one phase that attacks
 a running system, so it is gated on target safety before anything runs.
@@ -56,20 +81,29 @@ authorization and IDOR as each role, session management, injection and other
 input validation, error handling, weak cryptography, and business logic — driving
 ZAP, `nmap`, and scripted requests, reasoning across steps.
 
-Every confirmed finding is driven into the fix loop under `protocol-iteration`
-and then **re-attacked to prove the hole is closed**, with a check that no
-legitimate role flow broke. This runs automatically in severity order without
-pausing per finding. A finding that survives three fix attempts hard-stops and is
-escalated to the human in the report.
+Before it starts, settle one question with the human: how do fixes reach stage?
+Agents cannot push. If `docs/environment.md` records a deploy command for stage that
+needs no push, ask whether you may use it for this run. Otherwise tell them you will
+stop once, partway through, for them to deploy the branch.
+
+Then work the findings in severity order, without pausing for each one:
+
+1. Send the finding and its evidence to **developer**, who fixes it under
+   `protocol-iteration` and commits.
+2. Get the fixes onto stage, by the route agreed above.
+3. Send the same **pentester** back to run the original exploit again, and to check
+   that no legitimate role's flow broke.
+4. Still open → `git revert` that attempt's commits, then try again. Three failed
+   attempts on one finding is a hard stop: revert the last one too, and escalate the
+   finding in the report.
 
 The pentester never touches production or dev, never pivots off the target host,
 and refuses to run without a current authorization record naming the stage
 target. See `protocol-pentest`.
 
-**3. Performance.** Invoke **performance-auditor** (Opus at `xhigh` effort). Query
-patterns and N+1s, caching, bundle size and code splitting, image handling,
-render blocking, cold-start behaviour, anything that degrades as data grows
-rather than at today's row counts.
+**3. Evidence.** Invoke **review-gate**, **whole-project** scope, **evidence** lens,
+on the code as it stands after the security fixes: it re-runs the tests that matter
+most instead of trusting earlier reports.
 
 **4. Edge cases.** Invoke **qa** in **whole-project** mode: boundary conditions,
 concurrent access, permission combinations across every role, failure modes when

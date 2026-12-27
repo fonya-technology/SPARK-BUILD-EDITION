@@ -20,6 +20,8 @@ One branch per unit of work, named for the work:
 | Milestone build | `milestone/NN-short-name` |
 | Fix with no open milestone branch | `fix/short-name` |
 | Sentry-generated maintenance fix | `fix/sentry-<issue-id>` |
+| Finalisation fixes and reports | `chore/finalize` |
+| Handover package | `docs/handover` |
 
 Examples: `prototype/01-design-system`, `milestone/03-auth`, `fix/leave-balance-rounding`.
 
@@ -27,6 +29,10 @@ Examples: `prototype/01-design-system`, `milestone/03-auth`, `fix/leave-balance-
 create the correct branch first. The SPARK guard hook enforces this at the tool
 level and will block the commit, but the rule exists whether or not the hook is
 installed.
+
+**State files are committed too.** `docs/` travels with the work it describes, on
+whichever branch is open. When a command changes only `docs/` and no branch is open,
+leave the change uncommitted; the next branch picks it up.
 
 ## Commit format
 
@@ -67,6 +73,7 @@ unrelated screens is twelve commits.
 ## What agents never do
 
 - **`git push`** — reserved for the human, always. Agents commit locally.
+- Open or merge a pull request. That is the human's, for the same reason.
 - Force-push, rebase shared history, `git reset --hard`, `filter-branch`, or any
   other destructive operation.
 - Commit to `main` or `master`.
@@ -75,7 +82,9 @@ unrelated screens is twelve commits.
 - Commit generated artifacts that belong in `.gitignore` — `node_modules`,
   build output, `.next`, coverage reports, editor state.
 
-The guard hook blocks the first four deterministically. The last two are on you.
+The guard hook blocks pushes, pull requests, destructive operations, commits to the
+default branch, and writes to real `.env` files, in both Bash and PowerShell.
+Everything else on this list is on you.
 
 ## At prototype close (Gate 2)
 
